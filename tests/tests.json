@@ -1,0 +1,111 @@
+[
+  {
+    "name": "Navigation ohne Bewertung",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "M2",
+      "M3",
+      "Auswahl",
+      "Vor und zurück",
+      "Überspringen",
+      "Antwort ansehen"
+    ],
+    "description": "Freie Navigation",
+    "steps": [
+      "M2 auswählen",
+      "Weiter drücken ohne Antwort anzusehen",
+      "Zurück drücken",
+      "Antwort ansehen drücken",
+      "M3 auswählen"
+    ],
+    "expected": "M2 zeigt zunächst 2 von 10 und dann 1 von 10, keine Bewertungen; M3 zeigt 1 von 15."
+  },
+  {
+    "name": "Übungsnote",
+    "viewport": "mobile",
+    "covers": [
+      "Bewertung",
+      "Note",
+      "Antwort ansehen"
+    ],
+    "description": "Alle Karten bewerten",
+    "steps": [
+      "M2 auswählen",
+      "Alle zehn Karten jeweils Antwort ansehen und Häkchen drücken"
+    ],
+    "expected": "Übungsnote 1, Sehr gut, 100 %."
+  },
+  {
+    "name": "Überspringen und Korrektur",
+    "viewport": "mobile",
+    "covers": [
+      "Übersprungene Karten",
+      "Bewertung ändern",
+      "Neustart",
+      "Mischen",
+      "Zufallsauswahl"
+    ],
+    "description": "Keine Doppelzählung",
+    "steps": [
+      "M3 auswählen",
+      "15 zufällige Karten auswählen",
+      "X drücken",
+      "Zurück drücken",
+      "Häkchen drücken",
+      "Weiter bis zum Ende ohne weitere Bewertungen"
+    ],
+    "expected": "1 gewusst, 0 noch üben, 14 übersprungen, 100 % der bewerteten Karten."
+  },
+  {
+    "name": "Lokale Verwaltung",
+    "viewport": "desktop",
+    "covers": [
+      "Lokale Verwaltung",
+      "Bestätigung"
+    ],
+    "description": "Ausblenden und Wiederherstellen",
+    "steps": [
+      "M2 auswählen",
+      "Karten lokal verwalten wählen",
+      "Erste Karte lokal ausblenden und bestätigen",
+      "Alle lokal ausgeblendeten Karten wiederherstellen wählen",
+      "Zurück zum Lernen wählen"
+    ],
+    "expected": "M2 zeigt 1 von 10."
+  },
+  {
+    "name": "Grafische Lösungen",
+    "viewport": "mobile",
+    "covers": [
+      "Bildfragen",
+      "Lösungsbilder"
+    ],
+    "description": "Alle sieben Bildfragen zeigen eine passende grafische Lösung",
+    "steps": [
+      "M2 auswählen",
+      "Antwort ansehen bei Karte 1",
+      "Prüfen dass A′ rechts im gleichen Abstand eingezeichnet ist",
+      "Weiter zu Karte 2 und Antwort ansehen",
+      "Bis Karte 7 jeweils Antwort ansehen"
+    ],
+    "expected": "Alle sieben Antworten zeigen Lösungstext und Lösungszeichnung; Quadrat zeigt vier Achsen und Winkel 90°. Keine Gleichheitsstriche auf der Strecke; Inhalte mittig. Primfaktorzerlegung 60 und 90 mit Divisionsschema und eingerahmtem Produkt."
+  },
+  {
+    "name": "Neuer M2 Satz",
+    "viewport": "mobile",
+    "covers": [
+      "12 Karten",
+      "Geometrie",
+      "Wiederholung"
+    ],
+    "description": "Neuen Satz auswählen",
+    "steps": [
+      "M2 auswählen",
+      "Zweiten Kartensatz auswählen",
+      "Antwort ansehen",
+      "Weiter drücken"
+    ],
+    "expected": "14 Karten, darunter zwei Punktspiegelungen mit grafischer Lösung; bisheriger Satz bleibt verfügbar."
+  }
+]
