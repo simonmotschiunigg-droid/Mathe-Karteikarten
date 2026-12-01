@@ -226,7 +226,7 @@ function reset(){i=known=missed=0;flipped=false;ratings=[];}
 function mathCardText(value){
  const frac=(n,d)=>'<span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:.12em .2em"><span style="border-bottom:2px solid currentColor;padding:0 .22em .12em">'+escapeText(n)+'</span><span style="padding:.12em .22em 0">'+escapeText(d)+'</span></span>';
  const fractionExpression=v=>escapeText(v).replace(/(\d+)\/(\d+)/g,(_,n,d)=>frac(n,d));
- if(/^\d+\/\d+$/.test(value))return fractionExpression(value);
+ if(/\d+\/\d+/.test(value)&&! /^(Vereinfache|Berechne|Schreibe als eine Potenz|Kürze vollständig): /.test(value))return fractionExpression(value);
  if(value==='¾')return frac('3','4');
  const match=value.match(/^(Vereinfache|Berechne|Schreibe als eine Potenz|Kürze vollständig): (.+)$/);
  if(match){let expr=match[2], parts=expr.split(' : ');let body=/\d+\/\d+/.test(expr)?fractionExpression(expr):parts.length===2&&!/ · /.test(parts[1])?frac(parts[0],parts[1].replace(/^\((.*)\)$/,'$1')):escapeText(expr);return '<span style="display:block;font-size:.78em;margin-bottom:.65em">'+match[1]+':</span><span style="display:block;font-size:1.15em">'+body+'</span>';}
