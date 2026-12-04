@@ -281,7 +281,7 @@ let liveAuth;
 async function liveLogin(){
  try{
  const [core,auth]=await Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')]);
- const config={apiKey:"AIzaSyA7hwh47cUEALNwouvur0XvzclV1Gqwsx0",authDomain:"mathe-karteikarten.firebaseapp.com",projectId:"mathe-karteikarten",databaseURL:"https://mathe-karteikarten-default-rtdb.europe-west1.firebasedatabase.app",appId:"1:834295531530:web:94796eeecb76f2997937f3"};
+ const config={"apiKey":"AIzaSyA7hwh47cUEAlNwowvur0XvzclV1Gqwsx0","authDomain":"mathe-karteikarten.firebaseapp.com","databaseURL":"https://mathe-karteikarten-default-rtdb.europe-west1.firebasedatabase.app","projectId":"mathe-karteikarten","storageBucket":"mathe-karteikarten.firebasestorage.app","messagingSenderId":"834295531530","appId":"1:834295531530:web:94796eeecb76f2997937f3"};
  const firebase=core.getApps().length?core.getApp():core.initializeApp(config);
  liveAuth=auth.getAuth(firebase);
  const result=await auth.signInWithPopup(liveAuth,new auth.GoogleAuthProvider());
