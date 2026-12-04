@@ -238,7 +238,7 @@ function mathCardText(value){
 }
 function render(){
  if(quizMode){quizRender();return;}
- app.innerHTML='<header><small>MATHEMATIK · MITTELSCHULE</small><h1>Mathe-Karteikarten</h1><nav>'+['M1','M2','M3'].map(g=>'<button data-grade="'+g+'" class="'+(grade===g?'active':'')+'">'+g+'</button>').join('')+'</nav><div style="margin-top:12px"><label>Fragen <select id="quiz-count"><option>10</option><option>20</option></select></label> <label>Zeit <select id="quiz-seconds"><option value="20">20 s</option><option value="30">30 s</option></select></label> <button id="quiz-start">Einzelquiz starten</button></div></header>';
+ app.innerHTML='<header><small>MATHEMATIK · MITTELSCHULE</small><h1>Mathe-Karteikarten</h1><nav>'+['M1','M2','M3'].map(g=>'<button data-grade="'+g+'" class="'+(grade===g?'active':'')+'">'+g+'</button>').join('')+'</nav><div style="margin-top:12px"><label>Fragen <select id="quiz-count"><option>10</option><option>20</option></select></label> <label>Zeit <select id="quiz-seconds"><option value="20">20 s</option><option value="30">30 s</option></select></label> <button id="quiz-start">Einzelquiz starten</button> <button id="quiz-live">Live-Quiz</button></div></header>';
  if(!decks[grade].length){app.innerHTML+='<section class="panel"><h2>'+grade+'</h2><p>Noch keine Kartensätze vorhanden.</p></section>';return;}
  if(manage){app.innerHTML+='<section class="panel"><h2>Karten lokal verwalten – '+grade+'</h2><p>Änderungen gelten nur in diesem Browser, nicht für die öffentliche Bibliothek.</p><button id="manage">Zurück zum Lernen</button> <button id="restore">Alle lokal ausgeblendeten Karten wiederherstellen</button>'+decks[grade].map((d,j)=>'<h3>'+d.date+' – '+escapeText(d.title)+'</h3>'+d.cards.map((c,k)=>'<p>'+escapeText(c[0])+'<br><button data-hide="'+j+':'+k+'">'+(hidden.has(grade+cardKey(c))?'Wiederherstellen':'Lokal ausblenden')+'</button></p>').join('')).join('')+'</section>';return;}
  const d=decks[grade][Number(selected)], done=i>=order.length, p=known+missed?known/(known+missed)*100:0, note=p>=90?1:p>=80?2:p>=65?3:p>=50?4:5;
@@ -275,5 +275,21 @@ function quizRound(){quizStop();quizChoice=null;quizTime=quizSeconds;quizRender(
 function quizAnswer(choice){if(quizChoice!==null)return;quizStop();quizChoice=choice;if(choice===quizItems[quizIndex].correct)quizScore++;quizRender();}
 function quizRender(){const item=quizItems[quizIndex];app.innerHTML='<header><small>MATHEMATIK · MITTELSCHULE</small><h1>'+grade+' · Einzelquiz</h1><button id="quiz-exit">← Karteikarten</button></header><section class="panel" style="text-align:center">'+(!item?'<h2>Quiz abgeschlossen</h2><strong style="font-size:3rem">'+quizScore+' / '+quizItems.length+'</strong><p>'+Math.round(100*quizScore/Math.max(1,quizItems.length))+' % richtig</p><button id="quiz-start">Erneut spielen</button>':'<div style="display:flex;justify-content:space-between"><strong>Frage '+(quizIndex+1)+' / '+quizItems.length+'</strong><strong id="quiz-time">'+quizTime+' s</strong></div><p>Punkte: '+quizScore+'</p><h2 style="margin:32px 0">'+mathCardText(item.question)+'</h2><div style="max-width:320px;margin:auto">'+item.svg+'</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+item.options.map((o,j)=>'<button data-quiz-option="'+j+'" '+(quizChoice!==null?'disabled':'')+' style="min-height:90px;padding:12px;font-size:clamp(16px,2.5vw,24px);white-space:normal;color:white;border:2px solid transparent;background:'+ (quizChoice===null?['#b91c1c','#1d4ed8','#a16207','#15803d'][j]:o===item.correct?'#15803d':o===quizChoice?'#b91c1c':'#64748b')+';opacity:1">'+mathCardText(o)+'</button>').join('')+'</div>'+(quizChoice!==null?'<p role="status">'+(quizChoice===item.correct?'Richtig!':quizChoice==='timeout'?'Zeit abgelaufen.':'Leider falsch.')+' Richtige Antwort: '+mathCardText(item.correct)+'</p><div style="max-width:320px;margin:auto">'+item.solution+'</div><button id="quiz-next">Weiter →</button>':''))+'</section>';}
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='quiz-start'){if(!quizMode){quizCount=Number(document.querySelector('#quiz-count')?.value||10);quizSeconds=Number(document.querySelector('#quiz-seconds')?.value||20);}quizStart();return;}if(!quizMode)return;if(b.id==='quiz-exit'){quizStop();quizMode=false;render();}else if(b.id==='quiz-next'){quizIndex++;quizRound();}else if(b.dataset.quizOption!==undefined){quizAnswer(quizItems[quizIndex].options[Number(b.dataset.quizOption)]);}});
+
+
+let liveAuth;
+async function liveLogin(){
+ try{
+ const [core,auth]=await Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')]);
+ const config={apiKey:"AIzaSyA7hwh47cUEALNwouvur0XvzclV1Gqwsx0",authDomain:"mathe-karteikarten.firebaseapp.com",projectId:"mathe-karteikarten",databaseURL:"https://mathe-karteikarten-default-rtdb.europe-west1.firebasedatabase.app",appId:"1:834295531530:web:94796eeecb76f2997937f3"};
+ const firebase=core.getApps().length?core.getApp():core.initializeApp(config);
+ liveAuth=auth.getAuth(firebase);
+ const result=await auth.signInWithPopup(liveAuth,new auth.GoogleAuthProvider());
+ const panel=document.querySelector('#live-status');
+ if(panel){panel.textContent='Angemeldet. Spielleiter-Freigabe noch erforderlich. Nutzer-ID: '+result.user.uid;}
+ }catch(e){const panel=document.querySelector('#live-status');if(panel)panel.textContent='Anmeldung fehlgeschlagen: '+(e.code||e.message);}
+}
+function liveEntry(){quizStop();quizMode=true;app.innerHTML='<header><h1>Live-Quiz · Einrichtung</h1><button id="quiz-exit">← Karteikarten</button></header><section class="panel"><h2>Spielleiter</h2><p>Google-Anmeldung zur Einrichtung. Spielräume sind noch nicht freigeschaltet.</p><button id="live-login">Mit Google anmelden</button><p id="live-status" style="overflow-wrap:anywhere" role="status"></p></section>';}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.id==='quiz-live')liveEntry();if(b?.id==='live-login')liveLogin();});
 
 render();
