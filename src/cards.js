@@ -284,12 +284,15 @@ async function liveLogin(){
  const config={"apiKey":"AIzaSyA7hwh47cUEAlNwowvur0XvzclV1Gqwsx0","authDomain":"mathe-karteikarten.firebaseapp.com","databaseURL":"https://mathe-karteikarten-default-rtdb.europe-west1.firebasedatabase.app","projectId":"mathe-karteikarten","storageBucket":"mathe-karteikarten.firebasestorage.app","messagingSenderId":"834295531530","appId":"1:834295531530:web:94796eeecb76f2997937f3"};
  const firebase=core.getApps().length?core.getApp():core.initializeApp(config);
  liveAuth=auth.getAuth(firebase);
- const result=await auth.signInWithPopup(liveAuth,new auth.GoogleAuthProvider());
+ await liveAuth.authStateReady();
+ const user=liveAuth.currentUser&&!liveAuth.currentUser.isAnonymous?liveAuth.currentUser:(await auth.signInWithPopup(liveAuth,new auth.GoogleAuthProvider())).user;
+ const db=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js');
+ const permission=await db.get(db.ref(db.getDatabase(firebase),'hostAccess/'+user.uid));
  const panel=document.querySelector('#live-status');
- if(panel){panel.textContent='Angemeldet. Spielleiter-Freigabe noch erforderlich. Nutzer-ID: '+result.user.uid;}
+ if(panel){panel.textContent=permission.val()===true?'Spielleiter-Freigabe erfolgreich geprüft. Spielräume folgen im nächsten Schritt.':'Keine Spielleiter-Freigabe.';}
  }catch(e){const panel=document.querySelector('#live-status');if(panel)panel.textContent='Anmeldung fehlgeschlagen: '+(e.code||e.message);}
 }
-function liveEntry(){quizStop();quizMode=true;app.innerHTML='<header><h1>Live-Quiz · Einrichtung</h1><button id="quiz-exit">← Karteikarten</button></header><section class="panel"><h2>Spielleiter</h2><p>Google-Anmeldung zur Einrichtung. Spielräume sind noch nicht freigeschaltet.</p><button id="live-login">Mit Google anmelden</button><p id="live-status" style="overflow-wrap:anywhere" role="status"></p></section>';}
+function liveEntry(){quizStop();quizMode=true;app.innerHTML='<header><h1>Live-Quiz · Einrichtung</h1><button id="quiz-exit">← Karteikarten</button></header><section class="panel"><h2>Spielleiter</h2><p>Google-Anmeldung zur Einrichtung. Spielräume sind noch nicht freigeschaltet.</p><button id="live-login">Anmelden / Freigabe prüfen</button><p id="live-status" style="overflow-wrap:anywhere" role="status"></p></section>';}
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.id==='quiz-live')liveEntry();if(b?.id==='live-login')liveLogin();});
 
 render();
