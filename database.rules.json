@@ -1,0 +1,49 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "hostAccess": {
+      "BfelHdUJu3NQfBR9Stef5zbJnJw1": {
+        ".read": "auth != null && auth.uid === 'BfelHdUJu3NQfBR9Stef5zbJnJw1' && auth.token.firebase.sign_in_provider === 'google.com'"
+      }
+    },
+    "rooms": {
+      "$pin": {
+        ".read": "(auth != null && auth.uid === 'BfelHdUJu3NQfBR9Stef5zbJnJw1' && auth.token.firebase.sign_in_provider === 'google.com' && root.child('hostAccess').child(auth.uid).val() === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && data.child('expires').val() > now && (data.child('phase').val() === 'lobby' || data.child('players').child(auth.uid).exists()))",
+        ".write": "(auth != null && auth.uid === 'BfelHdUJu3NQfBR9Stef5zbJnJw1' && auth.token.firebase.sign_in_provider === 'google.com' && root.child('hostAccess').child(auth.uid).val() === true) && $pin.matches(/^[0-9]{6}$/) && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && (!newData.exists() || newData.child('owner').val() === auth.uid)))",
+        ".validate": "newData.hasChildren(['owner','phase','grade','total','seconds','index','expires']) && newData.child('expires').isNumber() && newData.child('expires').val() <= now + 7260000",
+        "players": {
+          "$uid": {
+            ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'anonymous') && auth.uid === $uid && !data.exists() && newData.exists() && root.child('rooms').child($pin).child('phase').val() === 'lobby' && root.child('rooms').child($pin).child('expires').val() > now",
+            ".validate": "newData.hasChildren(['joined'])",
+            "joined": {
+              ".validate": "newData.isNumber() && newData.val() >= now - 60000 && newData.val() <= now + 60000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "privateAnswers": {
+      "$pin": {
+        ".read": "(auth != null && auth.uid === 'BfelHdUJu3NQfBR9Stef5zbJnJw1' && auth.token.firebase.sign_in_provider === 'google.com' && root.child('hostAccess').child(auth.uid).val() === true) && root.child('rooms').child($pin).child('owner').val() === auth.uid",
+        ".write": "(auth != null && auth.uid === 'BfelHdUJu3NQfBR9Stef5zbJnJw1' && auth.token.firebase.sign_in_provider === 'google.com' && root.child('hostAccess').child(auth.uid).val() === true) && root.child('rooms').child($pin).child('owner').val() === auth.uid && !newData.exists()",
+        "$round": {
+          "$uid": {
+            ".read": "(auth != null && auth.token.firebase.sign_in_provider === 'anonymous') && auth.uid === $uid && root.child('rooms').child($pin).child('players').child($uid).exists() && root.child('rooms').child($pin).child('expires').val() > now",
+            ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'anonymous') && auth.uid === $uid && !data.exists() && newData.exists() && root.child('rooms').child($pin).child('players').child($uid).exists() && root.child('rooms').child($pin).child('phase').val() === 'question' && root.child('rooms').child($pin).child('index').val() + '' === $round && root.child('rooms').child($pin).child('deadline').val() > now && root.child('rooms').child($pin).child('expires').val() > now",
+            ".validate": "newData.hasChildren(['choice'])",
+            "choice": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && root.child('rooms').child($pin).child('question').child('options').child(newData.val() + '').exists()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
